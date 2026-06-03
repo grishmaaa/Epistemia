@@ -1,0 +1,110 @@
+# =============================================================================
+# AutoResearch Agent — Docker Compose
+# =============================================================================
+# Services: agent, chromadb, prometheus, grafana
+# Usage:
+#   docker-compose up -d          # Start all services
+#   docker-compose logs -f agent  # Follow agent logs
+#   docker-compose down -v        # Stop and remove volumes
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Agent Service — FastAPI + LangGraph research pipeline
+  # ---------------------------------------------------------------------------
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autoresearch-agent
+    ports:
+      - "8200:8200"
+    env_file:
+      - .env
+    environment:
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8300
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - autoresearch
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # ChromaDB — Vector store for RAG pipeline
+  # ---------------------------------------------------------------------------
+  chromadb:
+    image: chromadb/chroma:0.5.5
+    container_name: autoresearch-chromadb
+    ports:
+      - "8300:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - autoresearch
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Prometheus — Metrics collection
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    container_name: autoresearch-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    networks:
+      - autoresearch
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Grafana — Metrics dashboards
+  # ---------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.1.4
+    container_name: autoresearch-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus
+    networks:
+      - autoresearch
+    restart: unless-stopped
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  autoresearch:
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  chroma_data:
+  prometheus_data:
+  grafana_data:
