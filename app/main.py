@@ -8,9 +8,8 @@ Provides:
 
 from __future__ import annotations
 
-import time
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
+from typing import TYPE_CHECKING
 
 import structlog
 from fastapi import FastAPI, HTTPException
@@ -18,8 +17,11 @@ from fastapi.responses import PlainTextResponse
 from prometheus_client import generate_latest
 from pydantic import BaseModel, Field
 
-from app.config import Settings, get_settings
+from app.config import get_settings
 from app.logging_config import setup_logging
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -119,7 +121,6 @@ async def research(request: ResearchRequest) -> ResearchResponse:
 
     NOTE: Stub implementation — will be wired to the LangGraph agent in Phase 3.
     """
-    start = time.monotonic()
     logger.info("research_request_received", topic=request.topic)
 
     # TODO(phase3): Wire to the compiled LangGraph agent.

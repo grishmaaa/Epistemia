@@ -28,7 +28,7 @@ LLM_REQUEST_DURATION = Histogram(
 LLM_TOKENS_TOTAL = Counter(
     "llm_api_tokens_total",
     "Total tokens consumed via LLM API",
-    ["provider", "model", "type"],  # type: prompt | completion
+    ["provider", "model", "type"],  # type label: "prompt" or "completion"
 )
 
 # =============================================================================
