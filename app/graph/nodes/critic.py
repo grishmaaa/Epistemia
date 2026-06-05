@@ -149,11 +149,21 @@ def _parse_critic_response(text: str) -> tuple[float, str]:
 
 def _extract_from_dict(data: dict[str, object]) -> tuple[float, str]:
     """Extract score and feedback from a parsed JSON dict."""
-    completeness = float(data.get("completeness", 5))
-    accuracy = float(data.get("accuracy", 5))
-    citation_quality = float(data.get("citation_quality", 5))
+    completeness = _safe_float(data.get("completeness"), 5.0)
+    accuracy = _safe_float(data.get("accuracy"), 5.0)
+    citation_quality = _safe_float(data.get("citation_quality"), 5.0)
     avg_score = (completeness + accuracy + citation_quality) / 3.0
 
     feedback = str(data.get("feedback", "No specific feedback provided."))
 
     return round(avg_score, 2), feedback
+
+
+def _safe_float(value: object, default: float = 0.0) -> float:
+    """Safely convert a value to float."""
+    if value is None:
+        return default
+    try:
+        return float(str(value))
+    except (ValueError, TypeError):
+        return default

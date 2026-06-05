@@ -6,14 +6,10 @@ and the maximum iteration count.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import structlog
 
 from app.config import get_settings
-
-if TYPE_CHECKING:
-    from app.graph.state import AgentState
+from app.graph.state import AgentState  # noqa: TC001  # LangGraph needs runtime type
 
 logger = structlog.stdlib.get_logger(__name__)
 

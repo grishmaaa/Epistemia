@@ -104,7 +104,7 @@ def _parse_sub_questions(text: str, topic: str) -> list[str]:
         try:
             data = json.loads(json_match.group())
             if isinstance(data, dict) and "sub_questions" in data:
-                return data["sub_questions"][:5]
+                return list(data["sub_questions"][:5])
         except json.JSONDecodeError:
             pass
 

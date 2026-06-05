@@ -86,11 +86,11 @@ async def retriever_node(state: AgentState) -> AgentState:
         # Deduplicate chunks by text content.
         seen_texts: set[str] = set()
         deduped_chunks: list[dict[str, str]] = []
-        for chunk in all_chunks:
-            text_key = chunk["text"][:100]  # Use first 100 chars as key.
+        for item in all_chunks:
+            text_key = item["text"][:100]  # Use first 100 chars as key.
             if text_key not in seen_texts:
                 seen_texts.add(text_key)
-                deduped_chunks.append(chunk)
+                deduped_chunks.append(item)
 
         elapsed = time.monotonic() - start
         AGENT_NODE_DURATION.labels(node="retriever").observe(elapsed)

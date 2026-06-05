@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import time
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from fastapi import FastAPI, HTTPException
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 logger = structlog.stdlib.get_logger(__name__)
 
 # Compiled graph — initialized at startup.
-_compiled_graph: object | None = None
+_compiled_graph: Any = None
 
 
 # =============================================================================
@@ -154,7 +154,7 @@ async def research(request: ResearchRequest) -> ResearchResponse:
             last_error=None,
         )
 
-        result = await _compiled_graph.ainvoke(initial_state)  # type: ignore[union-attr]
+        result = await _compiled_graph.ainvoke(initial_state)
 
         elapsed = time.monotonic() - start
         report = result.get("final_report", result.get("draft_report", ""))

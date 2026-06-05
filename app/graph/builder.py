@@ -9,6 +9,8 @@ Builds the agent graph:
 
 from __future__ import annotations
 
+from typing import Any
+
 import structlog
 from langgraph.graph import END, StateGraph
 
@@ -40,7 +42,7 @@ def _finalize(state: AgentState) -> AgentState:
     )
 
 
-def build_graph() -> StateGraph:
+def build_graph() -> StateGraph[AgentState]:
     """Build and compile the research agent graph.
 
     Returns:
@@ -82,7 +84,7 @@ def build_graph() -> StateGraph:
     return graph
 
 
-def compile_graph() -> object:
+def compile_graph() -> Any:
     """Build and compile the graph, returning the runnable.
 
     Returns:
